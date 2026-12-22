@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="es" data-raiz="/psicologia-gijon-vista-previa/" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Ejercicio de respiración para la ansiedad | Psicología Gijón</title>
+  <meta name="description" content="Ejercicio de respiración guiada, gratis y sin registro: sigue el círculo con el patrón 4-6, cuadrado o 4-7-8 y date de 1 a 5 minutos para calmar los nervios.">
+  <link rel="canonical" href="https://www.psicologiagijon.online/ejercicio-de-respiracion/">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Psicología Gijón · Paloma Llavero">
+  <meta name="theme-color" content="#008bc2">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Psicología Gijón">
+  <meta property="og:title" content="Ejercicio de respiración guiada para calmar la ansiedad">
+  <meta property="og:description" content="Sigue el círculo: crece al inhalar, se detiene al mantener el aire y se encoge al exhalar. Tres patrones, de 1 a 5 minutos, gratis y sin registro.">
+  <meta property="og:url" content="https://www.psicologiagijon.online/ejercicio-de-respiracion/">
+  <meta property="og:image" content="https://www.psicologiagijon.online/img/og-psicologia-gijon.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="/psicologia-gijon-vista-previa/img/logo-icono-psicologia-gijon.png">
+  <link rel="apple-touch-icon" href="/psicologia-gijon-vista-previa/img/logo-icono-psicologia-gijon.png">
+
+  <link rel="preload" href="/psicologia-gijon-vista-previa/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/psicologia-gijon-vista-previa/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/psicologia-gijon-vista-previa/css/styles.css">
+
+  <!-- Estilos propios del ejercicio de respiración (solo esta página; lógica en /js/respiracion.js) -->
+  <style>
+    .resp-seccion { padding-block: 0; }
+    .resp-seccion .container { max-width: 1080px; }
+
+    /* Tarjeta oscura con el degradado de marca, como el orientador de la home */
+    .resp-card {
+      position: relative; overflow: hidden; isolation: isolate;
+      background: var(--grad-deep); color: rgba(255, 255, 255, .86); border-radius: 28px;
+      padding: clamp(1.25rem, 3.5vw, 2.5rem);
+      box-shadow: 0 34px 60px -30px rgba(18, 63, 115, .85), 0 0 0 1px rgba(255, 255, 255, .06) inset;
+    }
+    .resp-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, var(--sky), #a77bff); }
+    .resp-card::after { /* brillo suave, decorativo */
+      content: ""; position: absolute; z-index: -1; width: 520px; aspect-ratio: 1; right: -200px; top: -260px;
+      border-radius: 50%; background: radial-gradient(circle, rgba(70, 203, 255, .24), rgba(70, 203, 255, 0) 70%);
+      pointer-events: none;
+    }
+    .resp-card h2, .resp-card h3, .resp-card strong { color: #fff; }
+    .resp-card a:not(.btn) { color: var(--sky); }
+    .resp-card a:not(.btn):hover { color: #fff; }
+    .resp-card :focus-visible { outline-color: var(--sky); }
+    .resp-card [hidden] { display: none !important; }
+
+    .resp-head { margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+    .resp-head .eyebrow { color: var(--sky); margin-bottom: .5rem; }
+    .resp-head h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); margin-bottom: .4rem; }
+    .resp-privacidad { display: flex; align-items: center; gap: .45rem; font-size: .9rem; color: rgba(255, 255, 255, .78); margin: 0; }
+    .resp-privacidad .icon { width: 16px; height: 16px; color: var(--sky); }
+
+    .resp-app { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(1.75rem, 4vw, 3.5rem); align-items: start; }
+
+    /* Círculo: crece al inhalar, se queda quieto al mantener y se encoge al exhalar.
+       La duración de la transición la fija el JS (= lo que le queda a la fase). */
+    .resp-visor { display: grid; justify-items: center; gap: .9rem; text-align: center; }
+    .resp-escena { position: relative; width: min(100%, 320px); aspect-ratio: 1; display: grid; place-items: center; }
+    .resp-guia { position: absolute; inset: 0; border-radius: 50%; border: 2px dashed rgba(255, 255, 255, .2); }
+    .resp-circulo {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(70, 203, 255, 0) 0 40%, rgba(70, 203, 255, .14) 62%, rgba(70, 203, 255, .4) 100%);
+      border: 2px solid rgba(70, 203, 255, .75);
+      box-shadow: 0 0 60px -10px rgba(70, 203, 255, .6);
+      transform: scale(.55); /* = ESCALA_MIN en /js/respiracion.js */
+      transition-property: transform; transition-duration: 1.2s; transition-timing-function: cubic-bezier(.45, 0, .55, 1);
+      will-change: transform;
+    }
+    .resp-app[data-estado="pausa"] .resp-circulo { opacity: .6; }
+    .resp-centro { position: relative; z-index: 1; display: grid; justify-items: center; gap: .3rem; padding-inline: 1rem; }
+    .resp-fase { font-family: var(--font-head); font-weight: 800; font-size: clamp(1.45rem, 3.4vw, 1.8rem); line-height: 1.1; color: #fff; }
+    .resp-cuenta { font-family: var(--font-head); font-weight: 800; font-size: clamp(2.4rem, 6vw, 3rem); line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+    .resp-barra { display: none; width: 8.5rem; height: 8px; margin-top: .35rem; border-radius: 999px; background: rgba(255, 255, 255, .2); overflow: hidden; }
+    .resp-barra span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sky), #fff); }
+    .resp-pista { margin: 0; min-height: 1.5em; font-size: .95rem; color: rgba(255, 255, 255, .82); }
+
+    .resp-tiempo { margin: 0; font-size: .98rem; color: rgba(255, 255, 255, .82); font-variant-numeric: tabular-nums; }
+    .resp-tiempo strong { font-family: var(--font-head); font-size: 1.2rem; }
+    .resp-controles { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+    .resp-controles .btn { min-width: 9.5rem; }
+    .resp-card button.btn-outline-light { background: transparent; } /* en <button>, .btn-outline-light no anula el fondo nativo */
+    .resp-card button.btn-outline-light:hover:not(:disabled) { background: rgba(255, 255, 255, .1); }
+    .resp-card .btn:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* Ajustes: radios nativos con el aspecto de .choice, adaptado al fondo oscuro */
+    .resp-panel { display: grid; gap: 1.5rem; }
+    .resp-ajustes { display: grid; gap: 1.1rem; }
+    .resp-card .choice-group { gap: .5rem; }
+    .resp-card .field-label { display: block; color: #fff; font-size: .95rem; margin-bottom: .5rem; }
+    .resp-card .choice span { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .35); color: #fff; }
+    .resp-card .choice:hover span { border-color: var(--sky); }
+    .resp-card .choice input:checked + span { background: #fff; border-color: #fff; color: var(--ink); box-shadow: 0 0 0 3px rgba(70, 203, 255, .45); }
+    .resp-card .choice input:checked + span::before { /* marca de selección: no depende solo del color */
+      content: ""; width: .7em; height: .38em; margin: 0 .1rem .2em 0;
+      border-left: 2.5px solid var(--blue-600); border-bottom: 2.5px solid var(--blue-600); transform: rotate(-45deg);
+    }
+    .resp-card fieldset:disabled .choice span { opacity: .5; }
+    .resp-card fieldset:disabled .choice input { cursor: not-allowed; }
+    .resp-desc { margin: -.35rem 0 0; font-size: .94rem; color: rgba(255, 255, 255, .84); }
+    .resp-nota { margin: 0; font-size: .9rem; color: rgba(255, 255, 255, .78); }
+
+    .resp-final { background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .22); border-radius: 20px; padding: 1.25rem 1.35rem; }
+    .resp-final h3 { font-size: 1.4rem; margin-bottom: .45rem; }
+    .resp-final h3:focus { outline: none; } /* recibe el foco por código, no es interactivo */
+    .resp-final p, .resp-final li { font-size: .96rem; }
+    .resp-final ul { padding-left: 1.15rem; margin: 0 0 1.1rem; }
+    .resp-final li { margin-bottom: .35rem; }
+    .resp-final li::marker { color: var(--sky); }
+    .resp-final .btn-row .btn { flex: 1 1 auto; }
+
+    .resp-sinjs ol { padding-left: 1.3rem; margin: 0; }
+    .resp-sinjs li { margin-bottom: .45rem; }
+    .resp-sinjs h3 { font-size: 1.25rem; }
+
+    .resp-avisos {
+      list-style: none; margin: clamp(1.5rem, 3vw, 2.25rem) 0 0; padding: 1.25rem 0 0;
+      border-top: 1px solid rgba(255, 255, 255, .14);
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 1.75rem;
+      font-size: .9rem; line-height: 1.5; color: rgba(255, 255, 255, .82);
+    }
+    .resp-avisos li { display: flex; gap: .6rem; align-items: flex-start; }
+    .resp-avisos .icon { width: 20px; height: 20px; color: var(--sky); flex: none; margin-top: .1rem; }
+
+    .page-hero .article-meta { margin-top: .25rem; }
+
+    @media (max-width: 860px) {
+      .resp-app { grid-template-columns: minmax(0, 1fr); }
+      .resp-avisos { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 420px) {
+      .resp-escena { width: min(100%, 270px); }
+      .resp-controles { width: 100%; }
+      .resp-controles .btn { flex: 1 1 0; min-width: 0; }
+    }
+
+    /* Movimiento reducido: el círculo no cambia de tamaño; se ven el texto y una barra que avanza a saltos */
+    @media (prefers-reduced-motion: reduce) {
+      .resp-circulo { transform: none !important; }
+      .resp-app[data-estado="activo"] .resp-barra, .resp-app[data-estado="pausa"] .resp-barra { display: block; }
+    }
+  </style>
+  <!-- Sin JavaScript se ocultan los controles y se ven las instrucciones de texto -->
+  <noscript><style>.resp-app { display: none !important; }</style></noscript>
+
+  <!-- Datos estructurados: migas de pan -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://www.psicologiagijon.online/" },
+      { "@type": "ListItem", "position": 2, "name": "Ejercicio de respiración", "item": "https://www.psicologiagijon.online/ejercicio-de-respiracion/" }
+    ]
+  }
+  </script>
+
+  <!-- Datos estructurados: preguntas frecuentes (mismo texto que el bloque visible) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "¿Cuántas veces al día puedo hacer el ejercicio de respiración?", "acceptedAnswer": { "@type": "Answer", "text": "Las que quieras, siempre que te resulte agradable. Muchas personas lo hacen un par de veces al día para practicar y, además, cuando notan que los nervios aparecen. Practicarlo en momentos de calma hace que luego te resulte más fácil recurrir a él cuando lo necesitas." } },
+      { "@type": "Question", "name": "¿Es normal marearse al hacer ejercicios de respiración?", "acceptedAnswer": { "@type": "Answer", "text": "Puede pasar, sobre todo si respiras más hondo o más deprisa de lo que necesitas. Si notas mareo, hormigueo o sensación de falta de aire, para y vuelve a respirar con normalidad. Cuando te encuentres bien, puedes probar con el patrón Calma y respiraciones más suaves. Si las molestias se repiten, coméntalo con tu médico." } },
+      { "@type": "Question", "name": "¿Sirve la respiración guiada durante un ataque de pánico?", "acceptedAnswer": { "@type": "Answer", "text": "Puede ayudarte a recuperar el control de la respiración y a atravesar el momento, pero no sustituye a un tratamiento. Si las crisis de ansiedad o de pánico se repiten, la terapia psicológica te ayuda a entender qué las provoca y a perderles el miedo. Si es la primera vez que te ocurre o tienes dolor en el pecho, consulta con un médico o llama al 112." } },
+      { "@type": "Question", "name": "¿Qué patrón de respiración es mejor para dormir?", "acceptedAnswer": { "@type": "Answer", "text": "No hay uno mejor para todo el mundo. El patrón Calma (4-6) es el más fácil de seguir y a muchas personas les ayuda a desconectar al acostarse. El 4-7-8 es más lento y también se usa antes de dormir, pero si retener el aire te resulta incómodo, quédate con el patrón Calma." } },
+      { "@type": "Question", "name": "¿Puedo hacer este ejercicio si tengo un problema respiratorio o del corazón?", "acceptedAnswer": { "@type": "Answer", "text": "Si tienes asma, otra enfermedad respiratoria o cardíaca, o estás embarazada, consulta antes con tu médico, sobre todo antes de usar los patrones que retienen el aire. En cualquier caso, respira siempre sin forzar y detente si notas cualquier molestia." } }
+    ]
+  }
+  </script>
+</head>
+
+<body>
+  <!-- Franja azul para la barra de Safari en iPhone/iPad (iOS 26+ ignora theme-color y toma el color del elemento fijo pegado arriba). Solo se ve en iOS: ver .barra-navegador en styles.css -->
+  <div class="barra-navegador" aria-hidden="true"></div>
+  <!-- Iconos (sprite SVG): no lo borres; añade aquí nuevos símbolos si los necesitas -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.82 9.82 0 0 1 6.99 2.9 9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41Z"/></symbol>
+      <symbol id="i-bird" viewBox="0 0 64 32"><path d="M2 20C12 8 24 6 32 18 40 6 52 8 62 20 52 14 42 15 32 26 22 15 12 14 2 20Z"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- ============ CABECERA (igual en todas las páginas interiores) ============ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/psicologia-gijon-vista-previa/" class="brand" aria-label="Psicología Gijón · Paloma Llavero, ir al inicio">
+        <img src="/psicologia-gijon-vista-previa/img/logo-psicologia-gijon.webp" alt="Psicología Gijón · Paloma Llavero" width="285" height="120">
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Menú principal">
+        <ul>
+          <li><a href="/psicologia-gijon-vista-previa/#servicios">Terapias</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">Hipnosis</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/#clinica">La clínica</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/#tarifas">Tarifas</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/blog/">Blog</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-phone" href="tel:+34659205648" aria-label="Llámanos 659 205 648">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+          <span><small>Llámanos</small> 659 205 648</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="/psicologia-gijon-vista-previa/#cita">Pide cita</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú">
+          <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ CABECERA DE PÁGINA ============ -->
+    <section class="page-hero compact" aria-labelledby="page-title">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Migas de pan">
+          <ol>
+            <li><a href="/psicologia-gijon-vista-previa/">Inicio</a></li>
+            <li><span aria-current="page">Ejercicio de respiración</span></li>
+          </ol>
+        </nav>
+        <p class="eyebrow">Herramienta gratuita</p>
+        <h1 id="page-title">Ejercicio de respiración guiada <span class="grad-text">para calmar la ansiedad</span></h1>
+        <p class="lead">Sigue el ritmo del círculo durante unos minutos: crece cuando inhalas, se detiene cuando mantienes el aire y se encoge cuando lo sueltas. Una forma sencilla de bajar revoluciones cuando los nervios se disparan.</p>
+        <p class="article-meta">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Sin registro</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>De 1 a 5 minutos</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Funciona en el móvil</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ HERRAMIENTA ============
+         Lógica y textos de las fases en /js/respiracion.js. Los valores de los radios deben coincidir con PATRONES.
+         Sin JavaScript se ocultan los controles (.resp-app) y se ven las instrucciones del <noscript>. -->
+    <section class="section resp-seccion" id="ejercicio" aria-labelledby="resp-title">
+      <div class="container">
+        <div class="resp-card">
+          <div class="resp-head">
+            <p class="eyebrow">Ejercicio guiado</p>
+            <h2 id="resp-title">Respira al ritmo del círculo</h2>
+            <p class="resp-privacidad"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Sin sonido. No se guarda ni se envía nada.</p>
+          </div>
+
+          <noscript>
+            <div class="resp-sinjs">
+              <h3>Cómo hacerlo sin la herramienta</h3>
+              <p>El círculo guiado necesita JavaScript, pero puedes hacer el ejercicio igual contando mentalmente con el patrón Calma (4-6):</p>
+              <ol>
+                <li>Siéntate con la espalda apoyada y deja caer los hombros. Si te apetece, cierra los ojos.</li>
+                <li>Inhala por la nariz mientras cuentas despacio hasta 4, notando cómo se hincha el abdomen.</li>
+                <li>Suelta el aire sin forzar, por la nariz o por la boca, mientras cuentas hasta 6.</li>
+                <li>Repite durante unos 3 minutos (unas 18 respiraciones) y después vuelve a respirar a tu ritmo.</li>
+              </ol>
+            </div>
+          </noscript>
+
+          <div class="resp-app" data-respiracion data-estado="inactivo">
+            <div class="resp-visor">
+              <!-- Decorativo: la misma información se anuncia en #resp-anuncio -->
+              <div class="resp-escena" aria-hidden="true">
+                <span class="resp-guia"></span>
+                <span class="resp-circulo"></span>
+                <span class="resp-centro">
+                  <span class="resp-fase">Cuando quieras</span>
+                  <span class="resp-cuenta" hidden></span>
+                  <span class="resp-barra"><span></span></span>
+                </span>
+              </div>
+              <p class="resp-pista" aria-hidden="true">Pulsa «Empezar» y sigue el círculo</p>
+              <p class="resp-tiempo"><span id="resp-tiempo-etiqueta">Duración</span> <strong id="resp-tiempo-valor">3:00</strong> <span id="resp-tiempo-extra">· 18 respiraciones</span></p>
+              <div class="resp-controles">
+                <button class="btn btn-light" type="button" id="resp-principal">Empezar</button>
+                <button class="btn btn-outline-light" type="button" id="resp-terminar" disabled>Terminar</button>
+              </div>
+              <p class="sr-only" id="resp-anuncio" aria-live="polite" aria-atomic="true"></p>
+            </div>
+
+            <div class="resp-panel">
+              <div class="resp-final" id="resp-final" hidden>
+                <h3 id="resp-final-titulo" tabindex="-1">Bien hecho</h3>
+                <p id="resp-final-texto">Has terminado el ejercicio. Quédate unos segundos respirando a tu ritmo y fíjate en cómo te notas.</p>
+                <ul>
+                  <li>Si te ha sentado bien, repítelo en otro momento del día: practicar con calma hace que te resulte más fácil cuando lo necesites.</li>
+                  <li>Si la ansiedad aparece a menudo o te limita en tu día a día, no tienes por qué afrontarla en solitario: hablarlo con una psicóloga puede ayudarte.</li>
+                </ul>
+                <div class="btn-row">
+                  <a class="btn btn-light" href="/psicologia-gijon-vista-previa/test-de-ansiedad/">Hacer el test de ansiedad</a>
+                  <a class="btn btn-outline-light" href="/psicologia-gijon-vista-previa/#cita">Pedir cita</a>
+                </div>
+              </div>
+
+              <div class="resp-ajustes">
+                <fieldset class="choice-group">
+                  <legend class="field-label">Patrón de respiración</legend>
+                  <label class="choice"><input type="radio" name="resp-patron" value="calma" checked><span>Calma (4-6)</span></label>
+                  <label class="choice"><input type="radio" name="resp-patron" value="cuadrada"><span>Cuadrada (4-4-4-4)</span></label>
+                  <label class="choice"><input type="radio" name="resp-patron" value="478"><span>4-7-8</span></label>
+                </fieldset>
+                <p class="resp-desc" id="resp-patron-desc" aria-live="polite">Inhala 4 segundos y exhala 6. Es el más sencillo: ideal para empezar y para cualquier momento.</p>
+                <fieldset class="choice-group">
+                  <legend class="field-label">Duración</legend>
+                  <label class="choice"><input type="radio" name="resp-duracion" value="1"><span>1 minuto</span></label>
+                  <label class="choice"><input type="radio" name="resp-duracion" value="3" checked><span>3 minutos</span></label>
+                  <label class="choice"><input type="radio" name="resp-duracion" value="5"><span>5 minutos</span></label>
+                </fieldset>
+                <p class="resp-nota" id="resp-ajustes-nota" hidden>Para cambiar el patrón o la duración, pulsa «Terminar».</p>
+                <p class="resp-nota">La sesión se ajusta a respiraciones completas para que siempre termines con una exhalación, así que puede durar unos segundos más o menos.</p>
+              </div>
+            </div>
+          </div>
+
+          <ul class="resp-avisos">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Si notas <strong>mareo u hormigueo</strong>, para y vuelve a respirar con normalidad.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>Es un ejercicio de bienestar: <strong>no sustituye a un tratamiento</strong> psicológico ni médico.</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg><span><strong>Si estás pasando por un momento de crisis,</strong> llama al <a href="tel:024">024</a> (atención a la conducta suicida, gratuito y 24 h) o al <a href="tel:112">112</a>.</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTENIDO + BARRA LATERAL ============ -->
+    <section class="section">
+      <div class="container content-grid">
+        <article class="prose">
+          <h2 id="como-hacerlo">Cómo hacer bien el ejercicio de respiración</h2>
+          <p>No necesitas ninguna preparación especial, pero estos detalles te ayudarán a sacarle partido:</p>
+          <ul>
+            <li><strong>Busca una postura cómoda.</strong> Sentado, con la espalda apoyada y los pies en el suelo, o tumbado boca arriba. Deja caer los hombros y afloja la mandíbula.</li>
+            <li><strong>Coge el aire por la nariz.</strong> Si la tienes congestionada, puedes hacerlo por la boca: lo importante es que entre despacio.</li>
+            <li><strong>Suéltalo sin prisa,</strong> por la nariz o por la boca con los labios entreabiertos, como si apagaras una vela con suavidad.</li>
+            <li><strong>Llévalo hacia el abdomen.</strong> Pon una mano en el pecho y otra en la tripa: al inhalar, debería moverse sobre todo la de abajo.</li>
+            <li><strong>No fuerces.</strong> No se trata de llenar los pulmones al máximo ni de aguantar a toda costa. Si el ritmo se te hace largo, respira a tu manera unos segundos y vuelve a seguir el círculo cuando quieras.</li>
+            <li><strong>Deja que la mente vaya y venga.</strong> Es normal distraerse. Cuando te des cuenta, vuelve a fijarte en el círculo o en la cuenta, sin regañarte.</li>
+          </ul>
+          <div class="callout info">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+            <p>Si notas mareo, hormigueo en las manos o en la cara o sensación de falta de aire, para y vuelve a respirar con normalidad. A veces ocurre al respirar más hondo de lo necesario.</p>
+          </div>
+
+          <h2 id="por-que-ayuda">Por qué alargar la exhalación ayuda a calmarte</h2>
+          <p>Cuando aparecen los nervios, el cuerpo se prepara para reaccionar: el corazón se acelera y la respiración se vuelve más rápida y superficial, más en el pecho que en el abdomen. Es una respuesta normal y útil ante un peligro, pero muy incómoda cuando se activa sin motivo o se alarga en el tiempo.</p>
+          <p>La respiración es una de las pocas partes de esa respuesta que puedes modificar a voluntad. Respirar más despacio y, sobre todo, tomarte más tiempo para soltar el aire que para cogerlo es una forma sencilla de indicarle al cuerpo que puede bajar la guardia. Se relaciona con la parte del sistema nervioso que interviene en el descanso y la recuperación, conocida como sistema parasimpático.</p>
+          <p>Por eso a muchas personas les ayuda a sentirse más tranquilas al cabo de unos minutos: notan el pulso más pausado, los hombros más sueltos o la cabeza algo menos acelerada. No funciona igual para todo el mundo ni hace desaparecer la ansiedad, pero es una herramienta útil para atravesar un momento de nervios y recuperar cierta sensación de control.</p>
+
+          <h2 id="cuando-usarlo">Cuándo usar la respiración guiada</h2>
+          <ul>
+            <li><strong>Antes de dormir,</strong> para desconectar del día y preparar el cuerpo para el descanso.</li>
+            <li><strong>Antes de un examen, una entrevista o una reunión importante,</strong> para llegar con la cabeza más despejada.</li>
+            <li><strong>En un momento de nervios o de agobio,</strong> cuando notas que la respiración se acelera o que los pensamientos se disparan.</li>
+            <li><strong>Como pausa en el trabajo o en el estudio,</strong> para soltar la tensión acumulada.</li>
+            <li><strong>En momentos de calma,</strong> para practicar. Cuanto más familiar te resulte el ejercicio, más fácil te será recurrir a él cuando lo necesites.</li>
+          </ul>
+
+          <h2 id="que-patron-elegir">Qué patrón elegir</h2>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Patrón</th><th>Ritmo</th><th>Cuándo puede venirte bien</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Calma (4-6)</th><td>Inhala 4 s · exhala 6 s</td><td>Es el más sencillo y el más suave. Una buena opción para empezar y para cualquier momento.</td></tr>
+              <tr><th scope="row">Cuadrada (4-4-4-4)</th><td>Inhala 4 s · mantén 4 s · exhala 4 s · mantén 4 s</td><td>Contar los cuatro tiempos ayuda a centrar la atención. A muchas personas les sirve antes de un reto, como un examen o una reunión.</td></tr>
+              <tr><th scope="row">4-7-8</th><td>Inhala 4 s · mantén 7 s · exhala 8 s</td><td>Es el más lento y tiene una retención larga. Hay quien lo usa para relajarse antes de dormir.</td></tr>
+            </tbody>
+          </table></div>
+          <p>Si retener el aire te resulta incómodo o te pone más nervioso, usa el patrón Calma: no tiene pausas y es igual de válido. Si es tu primera vez, empieza con 1 o 3 minutos y alarga la sesión cuando te sientas cómodo.</p>
+
+          <h2 id="cuando-pedir-ayuda">Cuándo pedir ayuda profesional</h2>
+          <p>Los ejercicios de respiración son un buen recurso para el día a día, pero no sustituyen a un tratamiento. Te recomendamos consultar con un profesional si:</p>
+          <ul>
+            <li>La ansiedad aparece a menudo o dura semanas, aunque no haya un motivo claro.</li>
+            <li>Te impide dormir, concentrarte o hacer tu vida con normalidad.</li>
+            <li>Has empezado a evitar sitios o situaciones por miedo a ponerte mal.</li>
+            <li>Tienes crisis de ansiedad o ataques de pánico.</li>
+            <li>Recurres al alcohol, al tabaco u otras sustancias para calmarte.</li>
+          </ul>
+          <p>Si quieres hacerte una idea de cómo te está afectando, prueba nuestro <a href="/psicologia-gijon-vista-previa/test-de-ansiedad/">test de ansiedad</a>: es breve y orientativo, y no sustituye a una valoración profesional.</p>
+          <p>En Psicología Gijón trabajamos la ansiedad dentro de nuestra <a href="/psicologia-gijon-vista-previa/#servicios">terapia psicológica para adultos</a>, de forma presencial en el centro de Gijón u online. Cuando es adecuado, la <a href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">hipnosis clínica</a> puede complementar el tratamiento, por ejemplo, para facilitar la relajación.</p>
+          <p>Si tienes síntomas físicos intensos, como dolor en el pecho o una sensación de ahogo que no cede, consulta con un médico.</p>
+          <div class="callout">
+            <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+            <p><strong>Si estás pasando por un momento de crisis,</strong> no esperes: llama al <a href="tel:024">024</a> (atención a la conducta suicida, gratuito y 24 h) o al <a href="tel:112">112</a>.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-primary" href="/psicologia-gijon-vista-previa/#cita">Pide tu cita <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn-ghost" href="/psicologia-gijon-vista-previa/#servicios">Ver terapias</a>
+          </div>
+        </article>
+
+        <aside class="sidebar" aria-label="Pide cita">
+          <div class="aside-card">
+            <h2>¿La ansiedad te acompaña a menudo?</h2>
+            <p>En consulta te ayudamos a entender qué la mantiene y a aprender a manejarla, con un plan a tu medida.</p>
+            <p class="price"><span class="amount">70 €</span><span class="per">/ sesión</span></p>
+            <ul class="aside-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>C/ Donato Argüelles, 8, 2º D · Gijón</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>L–V 9:00–21:00 h · Sáb 10:00–14:00 h</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>Presencial y online</li>
+            </ul>
+            <a class="btn btn-primary" href="/psicologia-gijon-vista-previa/#cita">Pedir cita</a>
+            <a class="btn btn-ghost" href="tel:+34659205648"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>659 205 648</a>
+          </div>
+          <div class="aside-card deep">
+            <h3>Test de ansiedad</h3>
+            <p>Unas preguntas breves para hacerte una idea de cómo te está afectando la ansiedad últimamente. Es orientativo y no es un diagnóstico.</p>
+            <a class="btn btn-light" href="/psicologia-gijon-vista-previa/test-de-ansiedad/">Hacer el test</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ PREGUNTAS FRECUENTES ============ -->
+    <section class="section dark" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="faq-aside reveal">
+          <p class="eyebrow">Dudas frecuentes</p>
+          <h2 id="faq-title">Preguntas frecuentes sobre la respiración guiada</h2>
+          <p>¿No encuentras tu respuesta? Escríbenos y te contestamos encantados.</p>
+          <div class="btn-row">
+            <a class="btn btn-wa" href="https://wa.me/34659205648?text=Hola%2C%20tengo%20una%20duda%20sobre%20la%20terapia" target="_blank" rel="noopener"><svg class="icon icon-fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>Pregúntanos</a>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>¿Cuántas veces al día puedo hacer el ejercicio de respiración?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>Las que quieras, siempre que te resulte agradable. Muchas personas lo hacen un par de veces al día para practicar y, además, cuando notan que los nervios aparecen. Practicarlo en momentos de calma hace que luego te resulte más fácil recurrir a él cuando lo necesitas.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Es normal marearse al hacer ejercicios de respiración?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>Puede pasar, sobre todo si respiras más hondo o más deprisa de lo que necesitas. Si notas mareo, hormigueo o sensación de falta de aire, para y vuelve a respirar con normalidad. Cuando te encuentres bien, puedes probar con el patrón Calma y respiraciones más suaves. Si las molestias se repiten, coméntalo con tu médico.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Sirve la respiración guiada durante un ataque de pánico?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>Puede ayudarte a recuperar el control de la respiración y a atravesar el momento, pero no sustituye a un tratamiento. Si las crisis de ansiedad o de pánico se repiten, la terapia psicológica te ayuda a entender qué las provoca y a perderles el miedo. Si es la primera vez que te ocurre o tienes dolor en el pecho, consulta con un médico o llama al 112.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué patrón de respiración es mejor para dormir?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>No hay uno mejor para todo el mundo. El patrón Calma (4-6) es el más fácil de seguir y a muchas personas les ayuda a desconectar al acostarse. El 4-7-8 es más lento y también se usa antes de dormir, pero si retener el aire te resulta incómodo, quédate con el patrón Calma.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Puedo hacer este ejercicio si tengo un problema respiratorio o del corazón?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>Si tienes asma, otra enfermedad respiratoria o cardíaca, o estás embarazada, consulta antes con tu médico, sobre todo antes de usar los patrones que retienen el aire. En cualquier caso, respira siempre sin forzar y detente si notas cualquier molestia.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SIGUE EXPLORANDO ============ -->
+    <section class="section" aria-labelledby="relacionados-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">Sigue explorando</p>
+          <h2 id="relacionados-title">Otros recursos que te pueden ayudar</h2>
+        </div>
+        <div class="courses">
+          <article class="course reveal">
+            <span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-compass"/></svg></span>
+            <h3><a href="/psicologia-gijon-vista-previa/test-de-ansiedad/">Test de ansiedad</a></h3>
+            <p>Unas preguntas breves para orientarte sobre cómo te está afectando la ansiedad. Gratuito y orientativo: no sustituye a una valoración profesional.</p>
+            <a class="text-link" href="/psicologia-gijon-vista-previa/test-de-ansiedad/">Hacer el test <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="course reveal">
+            <span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
+            <h3><a href="/psicologia-gijon-vista-previa/burning-out-o-sindrome-del-quemado/">Burnout o síndrome del quemado</a></h3>
+            <p>Síntomas, causas y qué puedes hacer cuando el trabajo te deja sin energía.</p>
+            <a class="text-link" href="/psicologia-gijon-vista-previa/burning-out-o-sindrome-del-quemado/">Leer artículo <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+          <article class="course reveal">
+            <span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+            <h3><a href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">Hipnosis clínica en Gijón</a></h3>
+            <p>Integrada en la terapia, puede ayudarte a trabajar la ansiedad, el estrés o el insomnio, siempre de la mano de una psicóloga.</p>
+            <a class="text-link" href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">Ver hipnosis clínica <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ PIE (igual en todas las páginas) ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo-wrap" href="/psicologia-gijon-vista-previa/" aria-label="Psicología Gijón, ir al inicio">
+            <img src="/psicologia-gijon-vista-previa/img/logo-psicologia-gijon.webp" alt="Psicología Gijón · Paloma Llavero" width="285" height="120" loading="lazy">
+          </a>
+          <p>Clínica de psicología en Gijón dirigida por Paloma Llavero. Transformando vidas con empatía y profesionalidad. Contáctanos y empieza tu cambio hoy.</p>
+          <div class="socials">
+            <a href="https://www.facebook.com/Ps.PalomaLlavero/" target="_blank" rel="noopener" aria-label="Facebook de Psicología Gijón"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>
+            <a href="https://www.instagram.com/psicologiagijon/" target="_blank" rel="noopener" aria-label="Instagram de Psicología Gijón"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+          </div>
+        </div>
+
+        <div>
+          <h3>Terapias</h3>
+          <ul class="footer-links">
+            <li><a href="/psicologia-gijon-vista-previa/#servicios">Psicología para adultos</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/terapia-de-pareja-gijon/">Terapia de pareja</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/psicologo-infantil-gijon/">Psicología infantil</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">Hipnosis clínica</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/dejar-de-fumar-hipnosis-gijon/">Dejar de fumar con hipnosis</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/psicologo-forense-gijon/">Psicología forense</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/tecnicas-de-estudio-gijon/">Técnicas de estudio</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Blog y recursos</h3>
+          <ul class="footer-links">
+            <li><a href="/psicologia-gijon-vista-previa/test-de-ansiedad/">Test de ansiedad</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/ejercicio-de-respiracion/">Ejercicio de respiración</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/que-es-la-hipnosis/">¿Qué es la hipnosis?</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/beneficios-de-la-hipnosis/">Beneficios de la hipnosis</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/burning-out-o-sindrome-del-quemado/">Burnout o síndrome del quemado</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/blog/">Ver todos los artículos</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Contacto</h3>
+          <ul class="footer-contact">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>C/ Donato Argüelles, 8, 2º D<br>33206 Gijón, Asturias</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:+34659205648">659 205 648</a></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:psicologiagijon@gmail.com">psicologiagijon@gmail.com</a></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>L–V 9:00–21:00 h<br>Sáb 10:00–14:00 h</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="kit-digital">
+        <img src="/psicologia-gijon-vista-previa/img/kit-digital-financiacion-ue.webp" alt="Financiado por la Unión Europea – NextGenerationEU. Plan de Recuperación, Transformación y Resiliencia. Kit Digital" width="1800" height="266" loading="lazy">
+      </div>
+
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Psicología Gijón · Paloma Llavero. ¿Necesitas ayuda urgente? Llama al <a href="tel:024">024</a> o al <a href="tel:112">112</a>.</p>
+        <ul>
+          <li><a href="/psicologia-gijon-vista-previa/aviso-legal/">Aviso legal</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/politica-de-privacidad/">Política de privacidad</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/politica-de-cookies-ue/">Política de cookies</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/accesibilidad/">Accesibilidad</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp flotante (escritorio) -->
+  <a class="wa-float" href="https://wa.me/34659205648?text=Hola%2C%20me%20gustar%C3%ADa%20pedir%20cita%20en%20Psicolog%C3%ADa%20Gij%C3%B3n" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg class="icon icon-fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+  </a>
+
+  <!-- Barra de contacto fija (móvil) -->
+  <nav class="mobile-bar" aria-label="Contacto rápido">
+    <a class="mb-call" href="tel:+34659205648"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Llamar</a>
+    <a class="mb-wa" href="https://wa.me/34659205648?text=Hola%2C%20me%20gustar%C3%ADa%20pedir%20cita%20en%20Psicolog%C3%ADa%20Gij%C3%B3n" target="_blank" rel="noopener"><svg class="icon icon-fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>
+    <a class="mb-cita" href="/psicologia-gijon-vista-previa/#cita"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Pedir cita</a>
+  </nav>
+
+  <script src="/psicologia-gijon-vista-previa/js/main.js" defer></script>
+  <script src="/psicologia-gijon-vista-previa/js/respiracion.js" defer></script>
+</body>
+</html>

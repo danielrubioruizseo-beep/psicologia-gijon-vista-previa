@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="es" data-raiz="/psicologia-gijon-vista-previa/" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Test de ansiedad online (GAD-7) gratis | Psicología Gijón</title>
+  <meta name="description" content="Haz gratis el test de ansiedad GAD-7: 7 preguntas, 2 minutos, anónimo y sin registro. Resultado orientativo al momento y pautas para saber qué hacer después.">
+  <link rel="canonical" href="https://www.psicologiagijon.online/test-de-ansiedad/">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="author" content="Psicología Gijón · Paloma Llavero">
+  <meta name="theme-color" content="#008bc2">
+
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Psicología Gijón">
+  <meta property="og:title" content="Test de ansiedad online (GAD-7) | Psicología Gijón">
+  <meta property="og:description" content="7 preguntas sobre cómo te has sentido en las últimas dos semanas y un resultado orientativo al momento. Anónimo, sin registro y sin enviar tus respuestas.">
+  <meta property="og:url" content="https://www.psicologiagijon.online/test-de-ansiedad/">
+  <meta property="og:image" content="https://www.psicologiagijon.online/img/og-psicologia-gijon.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="/psicologia-gijon-vista-previa/img/logo-icono-psicologia-gijon.png">
+  <link rel="apple-touch-icon" href="/psicologia-gijon-vista-previa/img/logo-icono-psicologia-gijon.png">
+
+  <link rel="preload" href="/psicologia-gijon-vista-previa/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/psicologia-gijon-vista-previa/fonts/lato-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/psicologia-gijon-vista-previa/css/styles.css">
+
+  <!-- Estilos propios del test (solo esta página). Usan las variables de /css/styles.css -->
+  <style>
+    .page-hero.compact.test-hero .container, .test-wrap { max-width: 824px; }
+    .test-hero .btn-row { margin-top: 1.5rem; }
+    .test-section { padding-top: clamp(.5rem, 2vw, 1.5rem); }
+    .test-card [hidden] { display: none !important; }
+    .test-card .btn { white-space: normal; text-align: center; }
+
+    /* Tarjeta */
+    .test-card {
+      position: relative; background: #fff; border: 1px solid var(--line); border-radius: 28px;
+      padding: clamp(1.25rem, 3.5vw, 2.25rem); box-shadow: var(--shadow-lg);
+    }
+    .test-card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; border-radius: 28px 28px 0 0; background: var(--grad); }
+    .test-card h2 { font-size: clamp(1.45rem, 2.6vw, 1.85rem); margin-bottom: .6rem; }
+    .test-card h2:focus, .test-result:focus { outline: none; } /* reciben el foco por código, no son interactivos */
+    .test-intro { font-size: 1.08rem; color: var(--ink); margin-bottom: .6rem; }
+    .test-privacy { display: flex; gap: .5rem; align-items: flex-start; font-size: .92rem; color: var(--muted); margin: 0 0 1.25rem; }
+    .test-privacy .icon { width: 18px; height: 18px; color: var(--blue-600); margin-top: .15rem; }
+    .test-card .callout { margin: 0 0 1.25rem; }
+
+    /* Progreso (se queda fijo bajo la cabecera mientras respondes) */
+    .test-progress {
+      position: sticky; top: calc(var(--header-h) + .5rem); z-index: 5;
+      display: flex; align-items: center; gap: 1rem; margin: 0 0 1rem; padding: .65rem 1rem;
+      background: rgba(255, 255, 255, .97); border: 1px solid var(--line); border-radius: 14px;
+      box-shadow: 0 8px 20px -16px rgba(0, 52, 80, .5);
+    }
+    .test-progress p { margin: 0; flex: none; font-family: var(--font-head); font-weight: 700; font-size: .9rem; color: var(--ink); }
+    .test-progress-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--sky-100); overflow: hidden; }
+    .test-progress-bar span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--grad); transition: width .3s ease; }
+
+    /* Preguntas */
+    .test-q { min-width: 0; margin: 0 0 1rem; padding: 1.1rem; border: 1.5px solid var(--line); border-radius: 20px; background: var(--sky-50); }
+    .test-q legend { float: left; width: 100%; padding: 0; margin: 0 0 .9rem; font-family: var(--font-head); font-weight: 700; font-size: 1.06rem; line-height: 1.35; color: var(--ink); }
+    .test-q-title { display: flex; gap: .75rem; align-items: flex-start; }
+    .test-q-num {
+      flex: none; display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: 10px;
+      background: var(--grad-deep); color: #fff; font-size: .95rem; line-height: 1;
+    }
+    .test-q-error { display: block; margin-top: .45rem; padding-left: 2.75rem; font-family: var(--font-body); font-size: .92rem; color: #b42318; }
+    .test-q.is-missing { border-color: #b42318; background: #fff7f6; }
+    .test-options { clear: both; display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+    .test-option {
+      display: flex; align-items: center; gap: .6rem; min-height: 3.4rem; padding: .7rem .85rem;
+      border: 1.5px solid #d3e3ea; border-radius: 14px; background: #fff; cursor: pointer;
+      font-family: var(--font-head); font-weight: 600; font-size: .95rem; line-height: 1.25; color: var(--ink);
+      transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease;
+    }
+    .test-option:hover { border-color: var(--blue); }
+    .test-option input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--blue-600); cursor: pointer; }
+    .test-option:has(input:checked) { border-color: var(--blue); background: var(--sky-100); box-shadow: 0 0 0 3px rgba(0, 139, 194, .14); }
+
+    .test-alert { margin: 0 0 1rem; padding: .85rem 1rem; border-radius: 14px; background: #fff7f6; border: 1.5px solid #b42318; color: #8a1c12; font-weight: 700; }
+    .test-alert:empty { display: none; }
+    .test-submit:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+    /* Resultado */
+    .test-result { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+    .test-result .eyebrow { margin-bottom: 1rem; }
+    .test-score-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-bottom: 1.25rem; }
+    .test-score {
+      flex: none; display: grid; place-content: center; width: 7.5rem; height: 7.5rem; margin: 0; border-radius: 50%;
+      background: var(--grad-deep); color: #fff; text-align: center; line-height: 1.15;
+      font-family: var(--font-head); font-weight: 700; font-size: .9rem;
+    }
+    .test-score strong { display: block; color: #fff; font-size: 2.6rem; font-weight: 800; line-height: 1; }
+    .test-result h3 { font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 .25rem; }
+    .test-level-note { margin: 0; color: var(--muted); font-size: .95rem; }
+    .test-scale { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; }
+    .test-scale li { padding: .55rem .5rem; border-radius: 12px; background: var(--sky-50); border: 1px solid var(--sky-100); text-align: center; font-size: .85rem; line-height: 1.3; color: var(--muted); }
+    .test-scale li strong { display: block; font-family: var(--font-head); font-size: .92rem; color: var(--ink); }
+    .test-scale li.is-current { background: var(--blue-700); border-color: var(--blue-700); color: #fff; }
+    .test-scale li.is-current strong { color: #fff; }
+    .test-result-text { font-size: 1.05rem; color: var(--ink); }
+    .test-result h4 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+    .test-reco { padding-left: 1.2rem; margin: 0 0 1.5rem; }
+    .test-reco li { margin-bottom: .45rem; }
+    .test-reco li::marker { color: var(--blue); }
+    .test-actions { margin: 0 0 1.5rem; }
+
+    /* Moderada y grave: recomendación de valoración y aviso de crisis más visibles */
+    .test-help { margin: 0 0 1.25rem; padding: 1.25rem 1.35rem; border-radius: 20px; background: var(--grad-deep); color: rgba(255, 255, 255, .88); }
+    .test-help p { margin: 0 0 .9rem; }
+    .test-help strong { color: #fff; }
+    .test-help .btn { margin: 0; }
+    .test-help :focus-visible { outline-color: var(--sky); }
+    .test-crisis-calls { display: none; margin-top: .85rem; }
+    .is-urgente .test-crisis { background: #fff; border: 2px solid var(--purple); }
+    .is-urgente .test-crisis p { font-size: 1.05rem; }
+    .is-urgente .test-crisis-calls { display: flex; }
+
+    /* Créditos */
+    .test-credits { font-size: .92rem; color: var(--muted); }
+    .prose .test-credits li { margin-bottom: .35rem; }
+
+    @media (max-width: 720px) {
+      .test-options { grid-template-columns: repeat(2, 1fr); }
+      .test-actions .btn, .test-help .btn { flex: 1 1 100%; }
+    }
+    @media (max-width: 460px) {
+      .test-q { padding: .9rem; }
+      .test-scale { grid-template-columns: repeat(2, 1fr); }
+      .test-progress { top: calc(var(--header-h) + .25rem); gap: .75rem; padding: .55rem .8rem; }
+      .test-score { width: 6.5rem; height: 6.5rem; }
+    }
+    @media (max-width: 340px) {
+      .test-options { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <!-- Datos estructurados: migas de pan -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://www.psicologiagijon.online/" },
+      { "@type": "ListItem", "position": 2, "name": "Test de ansiedad", "item": "https://www.psicologiagijon.online/test-de-ansiedad/" }
+    ]
+  }
+  </script>
+
+  <!-- Datos estructurados: preguntas frecuentes (mismo texto que el bloque visible) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      { "@type": "Question", "name": "¿El test de ansiedad GAD-7 sirve para diagnosticar?", "acceptedAnswer": { "@type": "Answer", "text": "No. Es un cuestionario de cribado: orienta sobre la intensidad de tus síntomas de ansiedad en las últimas dos semanas, pero no permite hacer un diagnóstico. Para eso hace falta una valoración profesional." } },
+      { "@type": "Question", "name": "¿Mis respuestas se guardan o se envían a alguien?", "acceptedAnswer": { "@type": "Answer", "text": "No. El test funciona en tu propio navegador: tus respuestas no se envían ni se guardan, y solo existen en la página mientras la tienes abierta. No necesitas registrarte ni dar ningún dato." } },
+      { "@type": "Question", "name": "¿Qué hago si mi puntuación es de 10 o más?", "acceptedAnswer": { "@type": "Answer", "text": "A partir de 10 puntos se recomienda una valoración profesional. Puedes pedir cita con nosotros o comentarlo con tu médico de atención primaria. Si estás pasando por un momento de crisis, llama al 024 o al 112." } },
+      { "@type": "Question", "name": "¿Cada cuánto puedo repetir el test?", "acceptedAnswer": { "@type": "Answer", "text": "El cuestionario pregunta por las últimas dos semanas, así que tiene sentido repetirlo pasado ese tiempo para ver cómo evolucionas. Si los síntomas van a más, no esperes a repetirlo: consúltalo con un profesional." } },
+      { "@type": "Question", "name": "¿Cómo trabajáis la ansiedad en Psicología Gijón?", "acceptedAnswer": { "@type": "Answer", "text": "La trabajamos en terapia psicológica individual, presencial en Gijón u online, con un plan adaptado a tu caso. Cuando es adecuado, la hipnosis clínica puede complementar la terapia. La sesión individual cuesta 70 €." } }
+    ]
+  }
+  </script>
+</head>
+
+<body>
+  <!-- Franja azul para la barra de Safari en iPhone/iPad (iOS 26+ ignora theme-color y toma el color del elemento fijo pegado arriba). Solo se ve en iOS: ver .barra-navegador en styles.css -->
+  <div class="barra-navegador" aria-hidden="true"></div>
+  <!-- Iconos (sprite SVG) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-award" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></symbol>
+      <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></symbol>
+      <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+      <symbol id="i-wind" viewBox="0 0 24 24"><path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.24 7.76-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 13H8"/><path d="M16 17H8"/><path d="M16 13h-2"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></symbol>
+      <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+      <symbol id="i-facebook" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
+      <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88a9.82 9.82 0 0 1 6.99 2.9 9.83 9.83 0 0 1 2.89 6.99c0 5.45-4.44 9.88-9.88 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.89a11.82 11.82 0 0 0-3.48-8.41Z"/></symbol>
+      <symbol id="i-bird" viewBox="0 0 64 32"><path d="M2 20C12 8 24 6 32 18 40 6 52 8 62 20 52 14 42 15 32 26 22 15 12 14 2 20Z"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main">Saltar al contenido</a>
+
+  <!-- ============ CABECERA ============ -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/psicologia-gijon-vista-previa/" class="brand" aria-label="Psicología Gijón · Paloma Llavero, ir al inicio">
+        <img src="/psicologia-gijon-vista-previa/img/logo-psicologia-gijon.webp" alt="Psicología Gijón · Paloma Llavero" width="285" height="120">
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Menú principal">
+        <ul>
+          <li><a href="/psicologia-gijon-vista-previa/#servicios">Terapias</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">Hipnosis</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/#clinica">La clínica</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/#tarifas">Tarifas</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/blog/">Blog</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/#contacto">Contacto</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-phone" href="tel:+34659205648" aria-label="Llámanos 659 205 648">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+          <span><small>Llámanos</small> 659 205 648</span>
+        </a>
+        <a class="btn btn-primary btn-sm" href="#cita">Pide cita</a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú">
+          <svg class="icon icon-open" aria-hidden="true"><use href="#i-menu"/></svg>
+          <svg class="icon icon-close" aria-hidden="true"><use href="#i-x"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============ CABECERA DE PÁGINA ============ -->
+    <section class="page-hero compact test-hero" aria-labelledby="page-title">
+      <div class="container">
+        <nav class="breadcrumbs" aria-label="Migas de pan">
+          <ol>
+            <li><a href="/psicologia-gijon-vista-previa/">Inicio</a></li>
+            <li><span aria-current="page">Test de ansiedad</span></li>
+          </ol>
+        </nav>
+        <p class="eyebrow">Herramienta gratuita</p>
+        <h1 id="page-title">Test de ansiedad online (GAD-7)</h1>
+        <p class="lead">Responde a 7 preguntas sobre cómo te has sentido en las últimas dos semanas y obtén al momento un resultado orientativo, con pautas para saber qué hacer después. No es un diagnóstico, pero puede ayudarte a poner nombre a lo que sientes.</p>
+        <p class="article-meta">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>7 preguntas<span class="sr-only">,</span></span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>2 minutos<span class="sr-only">,</span></span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Anónimo y sin registro</span>
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="#test">Empezar el test <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TEST GAD-7 (lógica en /js/test-ansiedad.js; no envía ni guarda nada) ============ -->
+    <section class="section test-section" id="test" aria-labelledby="test-titulo">
+      <div class="container test-wrap">
+        <div class="test-card">
+          <h2 id="test-titulo" tabindex="-1">Cuestionario GAD-7</h2>
+          <p class="test-intro">Durante las <strong>últimas 2 semanas</strong>, ¿con qué frecuencia te han molestado los siguientes problemas?</p>
+          <p class="test-privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg><span>Tus respuestas no se envían ni se guardan: todo ocurre en tu navegador.</span></p>
+
+          <noscript>
+            <div class="callout info">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+              <div>
+                <p><strong>Este test necesita JavaScript para calcular el resultado.</strong> Puedes leer las preguntas y sumar tú los puntos (Ningún día = 0, Varios días = 1, Más de la mitad de los días = 2, Casi todos los días = 3) y consultar la tabla de interpretación más abajo. Si prefieres hablarlo, llámanos al <a href="tel:+34659205648">659 205 648</a>.</p>
+                <p>Si estás pasando por un momento de crisis, llama al <a href="tel:024">024</a> (atención a la conducta suicida, gratuito y 24 h) o al <a href="tel:112">112</a>.</p>
+              </div>
+            </div>
+          </noscript>
+
+          <form class="test-form" id="test-gad7" action="#" autocomplete="off" novalidate aria-labelledby="test-titulo">
+            <div class="test-progress">
+              <p id="test-progreso-texto" aria-live="polite">0 de 7 respondidas</p>
+              <div class="test-progress-bar" aria-hidden="true"><span id="test-progreso-barra"></span></div>
+            </div>
+
+            <fieldset class="test-q" id="pregunta-1">
+              <legend><span class="test-q-title"><span class="test-q-num">1<span class="sr-only"> de 7.</span></span><span>Sentirse nervioso/a, intranquilo/a o con los nervios de punta</span></span><span class="test-q-error" hidden>Falta esta respuesta</span></legend>
+              <div class="test-options">
+                <label class="test-option"><input type="radio" name="p1" value="0"><span>Ningún día</span></label>
+                <label class="test-option"><input type="radio" name="p1" value="1"><span>Varios días</span></label>
+                <label class="test-option"><input type="radio" name="p1" value="2"><span>Más de la mitad de los días</span></label>
+                <label class="test-option"><input type="radio" name="p1" value="3"><span>Casi todos los días</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="test-q" id="pregunta-2">
+              <legend><span class="test-q-title"><span class="test-q-num">2<span class="sr-only"> de 7.</span></span><span>No poder dejar de preocuparse o no poder controlar la preocupación</span></span><span class="test-q-error" hidden>Falta esta respuesta</span></legend>
+              <div class="test-options">
+                <label class="test-option"><input type="radio" name="p2" value="0"><span>Ningún día</span></label>
+                <label class="test-option"><input type="radio" name="p2" value="1"><span>Varios días</span></label>
+                <label class="test-option"><input type="radio" name="p2" value="2"><span>Más de la mitad de los días</span></label>
+                <label class="test-option"><input type="radio" name="p2" value="3"><span>Casi todos los días</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="test-q" id="pregunta-3">
+              <legend><span class="test-q-title"><span class="test-q-num">3<span class="sr-only"> de 7.</span></span><span>Preocuparse demasiado por diferentes cosas</span></span><span class="test-q-error" hidden>Falta esta respuesta</span></legend>
+              <div class="test-options">
+                <label class="test-option"><input type="radio" name="p3" value="0"><span>Ningún día</span></label>
+                <label class="test-option"><input type="radio" name="p3" value="1"><span>Varios días</span></label>
+                <label class="test-option"><input type="radio" name="p3" value="2"><span>Más de la mitad de los días</span></label>
+                <label class="test-option"><input type="radio" name="p3" value="3"><span>Casi todos los días</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="test-q" id="pregunta-4">
+              <legend><span class="test-q-title"><span class="test-q-num">4<span class="sr-only"> de 7.</span></span><span>Dificultad para relajarse</span></span><span class="test-q-error" hidden>Falta esta respuesta</span></legend>
+              <div class="test-options">
+                <label class="test-option"><input type="radio" name="p4" value="0"><span>Ningún día</span></label>
+                <label class="test-option"><input type="radio" name="p4" value="1"><span>Varios días</span></label>
+                <label class="test-option"><input type="radio" name="p4" value="2"><span>Más de la mitad de los días</span></label>
+                <label class="test-option"><input type="radio" name="p4" value="3"><span>Casi todos los días</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="test-q" id="pregunta-5">
+              <legend><span class="test-q-title"><span class="test-q-num">5<span class="sr-only"> de 7.</span></span><span>Estar tan inquieto/a que es difícil permanecer sentado/a tranquilamente</span></span><span class="test-q-error" hidden>Falta esta respuesta</span></legend>
+              <div class="test-options">
+                <label class="test-option"><input type="radio" name="p5" value="0"><span>Ningún día</span></label>
+                <label class="test-option"><input type="radio" name="p5" value="1"><span>Varios días</span></label>
+                <label class="test-option"><input type="radio" name="p5" value="2"><span>Más de la mitad de los días</span></label>
+                <label class="test-option"><input type="radio" name="p5" value="3"><span>Casi todos los días</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="test-q" id="pregunta-6">
+              <legend><span class="test-q-title"><span class="test-q-num">6<span class="sr-only"> de 7.</span></span><span>Molestarse o ponerse irritable fácilmente</span></span><span class="test-q-error" hidden>Falta esta respuesta</span></legend>
+              <div class="test-options">
+                <label class="test-option"><input type="radio" name="p6" value="0"><span>Ningún día</span></label>
+                <label class="test-option"><input type="radio" name="p6" value="1"><span>Varios días</span></label>
+                <label class="test-option"><input type="radio" name="p6" value="2"><span>Más de la mitad de los días</span></label>
+                <label class="test-option"><input type="radio" name="p6" value="3"><span>Casi todos los días</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="test-q" id="pregunta-7">
+              <legend><span class="test-q-title"><span class="test-q-num">7<span class="sr-only"> de 7.</span></span><span>Sentir miedo como si algo terrible fuera a pasar</span></span><span class="test-q-error" hidden>Falta esta respuesta</span></legend>
+              <div class="test-options">
+                <label class="test-option"><input type="radio" name="p7" value="0"><span>Ningún día</span></label>
+                <label class="test-option"><input type="radio" name="p7" value="1"><span>Varios días</span></label>
+                <label class="test-option"><input type="radio" name="p7" value="2"><span>Más de la mitad de los días</span></label>
+                <label class="test-option"><input type="radio" name="p7" value="3"><span>Casi todos los días</span></label>
+              </div>
+            </fieldset>
+
+            <p class="test-alert" id="test-aviso" role="alert"></p>
+            <!-- "disabled" sin JavaScript: así el formulario nunca se envía. /js/test-ansiedad.js lo activa -->
+            <button class="btn btn-grad btn-block test-submit" type="submit" disabled>Ver mi resultado <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          </form>
+
+          <!-- Resultado: lo rellena /js/test-ansiedad.js. Los avisos fijos (crisis y no diagnóstico) se muestran siempre -->
+          <section class="test-result" id="resultado" tabindex="-1" aria-labelledby="resultado-eyebrow resultado-titulo resultado-puntos" hidden>
+            <p class="eyebrow" id="resultado-eyebrow">Tu resultado</p>
+            <div class="test-score-row">
+              <p class="test-score" id="resultado-puntos"><strong data-campo="puntos">0</strong> de 21 puntos</p>
+              <div>
+                <h3 id="resultado-titulo" data-campo="nivel">Ansiedad mínima</h3>
+                <p class="test-level-note">Nivel orientativo según el GAD-7</p>
+              </div>
+            </div>
+            <ol class="test-scale" aria-label="Niveles del GAD-7 según la puntuación">
+              <li data-nivel="minima"><strong>Mínima</strong> 0–4 puntos</li>
+              <li data-nivel="leve"><strong>Leve</strong> 5–9 puntos</li>
+              <li data-nivel="moderada"><strong>Moderada</strong> 10–14 puntos</li>
+              <li data-nivel="grave"><strong>Grave</strong> 15–21 puntos</li>
+            </ol>
+            <p class="test-result-text" data-campo="texto"></p>
+
+            <!-- Solo en moderada y grave (10 puntos o más) -->
+            <div class="test-help" data-campo="ayuda" hidden>
+              <p><strong>Te recomendamos una valoración profesional.</strong> Con 10 puntos o más en el GAD-7 se aconseja que un profesional valore tus síntomas. Puedes pedir cita con nosotros o hablar con tu médico de atención primaria.</p>
+              <div class="btn-row">
+                <a class="btn btn-light" href="#cita" data-motivo="Terapia individual (adultos)" data-origen="Página · Test de ansiedad">Pedir cita para una valoración <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              </div>
+            </div>
+
+            <h4>Qué te recomendamos</h4>
+            <ul class="test-reco" data-campo="recomendaciones"></ul>
+
+            <div class="btn-row test-actions" data-campo="acciones">
+              <a class="btn btn-primary" href="#cita" data-motivo="Terapia individual (adultos)" data-origen="Página · Test de ansiedad"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Pedir cita</a>
+              <a class="btn btn-ghost" href="/psicologia-gijon-vista-previa/ejercicio-de-respiracion/"><svg class="icon" aria-hidden="true"><use href="#i-wind"/></svg>Probar el ejercicio de respiración</a>
+              <button class="btn btn-ghost" type="button" data-test-repetir>Repetir el test</button>
+            </div>
+
+            <!-- Aviso de crisis: siempre visible; en moderada y grave el script lo sube y lo destaca -->
+            <div class="callout test-crisis" data-campo="crisis">
+              <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+              <div>
+                <p><strong>Si estás pasando por un momento de crisis o tienes pensamientos de hacerte daño,</strong> no esperes: llama al <a href="tel:024">024</a> (atención a la conducta suicida, gratuito y 24 h) o al <a href="tel:112">112</a>.</p>
+                <div class="btn-row test-crisis-calls">
+                  <a class="btn btn-primary btn-sm" href="tel:024"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Llamar al 024</a>
+                  <a class="btn btn-ghost btn-sm" href="tel:112"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Llamar al 112</a>
+                </div>
+              </div>
+            </div>
+
+            <div class="callout info">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+              <div>
+                <p><strong>Este resultado es orientativo y no es un diagnóstico.</strong> El GAD-7 es un cuestionario de cribado: solo una valoración profesional puede confirmar si hay un problema de ansiedad y cuál es la mejor forma de abordarlo.</p>
+                <p>Tus respuestas no se envían ni se guardan: solo existen en esta página mientras la tienes abierta.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTENIDO + BARRA LATERAL ============ -->
+    <section class="section" aria-labelledby="que-es-el-gad-7">
+      <div class="container content-grid">
+        <article class="prose">
+          <nav class="toc" aria-label="Índice">
+            <p class="toc-title">En esta página</p>
+            <ol>
+              <li><a href="#que-es-el-gad-7">Qué es el GAD-7 y para qué sirve</a></li>
+              <li><a href="#interpretacion">Cómo se interpreta la puntuación</a></li>
+              <li><a href="#que-hacer">Qué hacer después según tu resultado</a></li>
+              <li><a href="#cuando-pedir-ayuda">Cuándo pedir ayuda profesional</a></li>
+              <li><a href="#limitaciones">Limitaciones del test</a></li>
+              <li><a href="#fuentes">Créditos y fuentes</a></li>
+            </ol>
+          </nav>
+
+          <h2 id="que-es-el-gad-7">Qué es el test GAD-7 y para qué sirve</h2>
+          <p>El GAD-7 (del inglés <em>Generalized Anxiety Disorder-7</em>) es un cuestionario breve de siete preguntas sobre síntomas de ansiedad. Lo publicaron en 2006 Robert L. Spitzer, Kurt Kroenke, Janet B. W. Williams y Bernd Löwe como una herramienta sencilla para detectar el trastorno de ansiedad generalizada en las consultas de atención primaria. En 2010 se publicó su adaptación cultural al español.</p>
+          <p>Cada pregunta describe un síntoma, como la preocupación difícil de controlar, la dificultad para relajarse o la irritabilidad, y tú indicas con qué frecuencia te ha molestado en las últimas dos semanas. Así, el test sirve para:</p>
+          <ul>
+            <li><strong>Tener una primera orientación</strong> sobre la intensidad de tus síntomas de ansiedad.</li>
+            <li><strong>Saber si conviene consultar</strong> con un profesional para que lo valore.</li>
+            <li><strong>Ver cómo evolucionas</strong> si lo repites pasadas unas semanas.</li>
+          </ul>
+          <p>Es un cuestionario de cribado, no una prueba diagnóstica: te ayuda a poner nombre a lo que sientes, pero no sustituye a una valoración profesional.</p>
+
+          <h2 id="interpretacion">Cómo se interpreta la puntuación</h2>
+          <p>Cada respuesta suma de 0 a 3 puntos: «Ningún día» (0), «Varios días» (1), «Más de la mitad de los días» (2) y «Casi todos los días» (3). Al sumar las siete preguntas, el total va de 0 a 21. Estos son los rangos que propusieron los autores del cuestionario (Spitzer et al., 2006):</p>
+          <div class="table-wrap"><table>
+            <caption class="sr-only">Interpretación orientativa de la puntuación del GAD-7</caption>
+            <thead><tr><th scope="col">Puntuación</th><th scope="col">Nivel orientativo</th><th scope="col">Qué sugiere</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">0–4</th><td>Mínima</td><td>Pocos síntomas de ansiedad o ninguno.</td></tr>
+              <tr><th scope="row">5–9</th><td>Leve</td><td>Algunos síntomas. Conviene prestarles atención y ver cómo evolucionan.</td></tr>
+              <tr><th scope="row">10–14</th><td>Moderada</td><td>Síntomas que pueden estar afectando a tu día a día. Se recomienda una valoración profesional.</td></tr>
+              <tr><th scope="row">15–21</th><td>Grave</td><td>Síntomas intensos. Se recomienda una valoración profesional lo antes posible.</td></tr>
+            </tbody>
+          </table></div>
+          <p>A partir de 10 puntos se recomienda una valoración profesional. Aun así, la puntuación es solo una orientación: dos personas con el mismo resultado pueden estar viviendo situaciones muy distintas, y lo que de verdad importa es cuánto te afecta lo que sientes.</p>
+
+          <h2 id="que-hacer">Qué hacer después según tu resultado</h2>
+          <h3>Si tu resultado es mínimo o leve</h3>
+          <p>Es un buen momento para cuidarte y prestar atención a las señales. Estas pautas generales pueden ayudarte a manejar la tensión del día a día:</p>
+          <ul>
+            <li><strong>Respira despacio.</strong> Cuando notes la tensión, dedica unos minutos a respirar de forma lenta y pausada. Puedes practicar con nuestro <a href="/psicologia-gijon-vista-previa/ejercicio-de-respiracion/">ejercicio de respiración</a>.</li>
+            <li><strong>Cuida el descanso.</strong> Intenta mantener horarios regulares para acostarte y levantarte.</li>
+            <li><strong>Muévete cada día.</strong> Caminar o hacer alguna actividad física que te guste ayuda a descargar tensión.</li>
+            <li><strong>Modera los excitantes.</strong> El café, las bebidas energéticas y el alcohol pueden aumentar la sensación de nerviosismo o empeorar el descanso.</li>
+            <li><strong>Reserva tiempo para ti.</strong> Las aficiones, las personas que te hacen bien y los ratos de desconexión también cuentan.</li>
+            <li><strong>Habla de cómo te sientes</strong> con alguien de confianza. Compartirlo alivia y ayuda a ver las cosas con perspectiva.</li>
+          </ul>
+          <p>Si la tensión viene sobre todo del trabajo y te sientes agotado, quizá te interese nuestro artículo sobre el <a href="/psicologia-gijon-vista-previa/burning-out-o-sindrome-del-quemado/">burnout o síndrome del quemado</a>.</p>
+
+          <h3>Si tu resultado es moderado o grave</h3>
+          <p>Te recomendamos pedir una valoración profesional, con un psicólogo o con tu médico de atención primaria. Las pautas anteriores pueden ayudarte a sobrellevar los momentos difíciles, pero no sustituyen a la ayuda profesional.</p>
+          <p>En Psicología Gijón trabajamos la ansiedad dentro de nuestra <a href="/psicologia-gijon-vista-previa/#servicios">terapia psicológica para adultos</a>, de forma presencial en el centro de Gijón u online. Cuando es adecuado, la <a href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">hipnosis clínica</a> puede complementar el tratamiento, por ejemplo, para facilitar la relajación.</p>
+
+          <h2 id="cuando-pedir-ayuda">Cuándo pedir ayuda profesional</h2>
+          <p>No hace falta esperar a estar al límite. Te recomendamos consultar con un profesional si:</p>
+          <ul>
+            <li>Tu puntuación en el test es de 10 o más.</li>
+            <li>Los síntomas duran varias semanas, van a más o no mejoran con el descanso.</li>
+            <li>La ansiedad te dificulta trabajar, estudiar, dormir o relacionarte.</li>
+            <li>Empiezas a evitar lugares, personas o situaciones por miedo a sentirte mal.</li>
+            <li>Recurres al alcohol u otras sustancias para calmarte.</li>
+          </ul>
+          <p>Algunos síntomas físicos de la ansiedad, como las palpitaciones, la sensación de falta de aire o el mareo, pueden deberse también a otros problemas de salud. Si los notas, coméntalos con tu médico.</p>
+          <div class="callout">
+            <svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg>
+            <p><strong>Si estás pasando por un momento de crisis o tienes pensamientos de hacerte daño,</strong> no esperes: llama al <a href="tel:024">024</a> (atención a la conducta suicida, gratuito y 24 h) o al <a href="tel:112">112</a>.</p>
+          </div>
+
+          <h2 id="limitaciones">Limitaciones del test</h2>
+          <ul>
+            <li><strong>No diagnostica.</strong> Una puntuación alta no significa que tengas un trastorno de ansiedad, y una baja tampoco lo descarta. Solo una valoración profesional puede confirmarlo.</li>
+            <li><strong>Mide solo las dos últimas semanas.</strong> Es una foto de un momento concreto: tu resultado puede cambiar con el tiempo o según lo que estés viviendo.</li>
+            <li><strong>No sustituye a una valoración.</strong> Un profesional tiene en cuenta tu historia, tu contexto y otros síntomas que el cuestionario no recoge.</li>
+            <li><strong>Se centra en la ansiedad generalizada.</strong> Se diseñó para detectar ese trastorno, así que no recoge todos los síntomas de otros problemas de ansiedad.</li>
+            <li><strong>Depende de cómo te sientas al responder.</strong> Es un cuestionario que contestas tú, así que conviene hacerlo con calma y con sinceridad.</li>
+          </ul>
+          <p>Si lo que te preocupa es la ansiedad de tu hijo o hija, consúltalo con un profesional. Tenemos un servicio de <a href="/psicologia-gijon-vista-previa/psicologo-infantil-gijon/">psicología infantil y adolescente</a>.</p>
+
+          <h2 id="fuentes">Créditos y fuentes</h2>
+          <div class="test-credits">
+            <p>GAD-7 © Pfizer Inc. Desarrollado por los Dres. Robert L. Spitzer, Janet B. W. Williams, Kurt Kroenke y colaboradores, con una beca educativa de Pfizer Inc. No se requiere permiso para reproducirlo, traducirlo, mostrarlo o distribuirlo.</p>
+            <p>Referencias:</p>
+            <ul>
+              <li>Spitzer RL, Kroenke K, Williams JBW, Löwe B. <cite>A brief measure for assessing generalized anxiety disorder: the GAD-7</cite>. Arch Intern Med. 2006;166(10):1092-1097.</li>
+              <li>García-Campayo J, et al. <cite>Cultural adaptation into Spanish of the generalized anxiety disorder-7 (GAD-7) scale as a screening tool</cite>. Health Qual Life Outcomes. 2010;8:8.</li>
+            </ul>
+          </div>
+        </article>
+
+        <aside class="sidebar" aria-label="Pide cita">
+          <div class="aside-card">
+            <h2>¿Quieres hablarlo con una psicóloga?</h2>
+            <p>Sesión de terapia individual para trabajar la ansiedad, con un plan adaptado a ti.</p>
+            <p class="price"><span class="amount">70 €</span><span class="per">/ sesión</span></p>
+            <ul class="aside-list">
+              <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>C/ Donato Argüelles, 8, 2º D · Gijón</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>L–V 9:00–21:00 h · Sáb 10:00–14:00 h</li>
+              <li><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>Presencial y online</li>
+            </ul>
+            <a class="btn btn-primary" href="#cita">Pedir cita</a>
+            <a class="btn btn-ghost" href="tel:+34659205648"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>659 205 648</a>
+          </div>
+          <div class="aside-card deep">
+            <h3>Ejercicio de respiración</h3>
+            <p>Unos minutos de respiración lenta pueden ayudarte a bajar la tensión del momento. Pruébalo gratis y a tu ritmo.</p>
+            <a class="btn btn-light" href="/psicologia-gijon-vista-previa/ejercicio-de-respiracion/">Probar el ejercicio</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ PREGUNTAS FRECUENTES ============ -->
+    <section class="section dark" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-grid">
+        <div class="faq-aside reveal">
+          <p class="eyebrow">Dudas frecuentes</p>
+          <h2 id="faq-title">Preguntas frecuentes sobre el test de ansiedad</h2>
+          <p>¿No encuentras tu respuesta? Escríbenos y te contestamos encantados.</p>
+          <div class="btn-row">
+            <a class="btn btn-wa" href="https://wa.me/34659205648?text=Hola%2C%20tengo%20una%20duda%20sobre%20la%20terapia" target="_blank" rel="noopener"><svg class="icon icon-fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>Pregúntanos</a>
+          </div>
+        </div>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>¿El test de ansiedad GAD-7 sirve para diagnosticar?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>No. Es un cuestionario de cribado: orienta sobre la intensidad de tus síntomas de ansiedad en las últimas dos semanas, pero no permite hacer un diagnóstico. Para eso hace falta una valoración profesional.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Mis respuestas se guardan o se envían a alguien?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>No. El test funciona en tu propio navegador: tus respuestas no se envían ni se guardan, y solo existen en la página mientras la tienes abierta. No necesitas registrarte ni dar ningún dato.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Qué hago si mi puntuación es de 10 o más?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>A partir de 10 puntos se recomienda una valoración profesional. Puedes <a href="#cita">pedir cita con nosotros</a> o comentarlo con tu médico de atención primaria. Si estás pasando por un momento de crisis, llama al <a href="tel:024">024</a> o al <a href="tel:112">112</a>.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cada cuánto puedo repetir el test?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>El cuestionario pregunta por las últimas dos semanas, así que tiene sentido repetirlo pasado ese tiempo para ver cómo evolucionas. Si los síntomas van a más, no esperes a repetirlo: consúltalo con un profesional.</p></div>
+          </details>
+          <details class="faq-item">
+            <summary>¿Cómo trabajáis la ansiedad en Psicología Gijón?<svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></summary>
+            <div class="answer"><p>La trabajamos en <a href="/psicologia-gijon-vista-previa/#servicios">terapia psicológica individual</a>, presencial en Gijón u online, con un plan adaptado a tu caso. Cuando es adecuado, la <a href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">hipnosis clínica</a> puede complementar la terapia. La sesión individual cuesta 70 €.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ CONTACTO + FORMULARIO ============ -->
+    <section class="section" id="contacto" aria-labelledby="contacto-title">
+      <div class="container contact-grid">
+        <div class="reveal">
+          <p class="eyebrow">Pide cita</p>
+          <h2 id="contacto-title">Pide cita con nuestra psicóloga en Gijón</h2>
+          <p>Si quieres hablar de cómo te sientes, rellena el formulario y te contactamos para darte cita. No hace falta que nos indiques el resultado del test. Si lo prefieres, llámanos o escríbenos por WhatsApp.</p>
+          <ul class="contact-list">
+            <li>
+              <span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg></span>
+              <div><strong>Dirección</strong><span>Calle Donato Argüelles, 8, 2º D<br>Centro · 33206 Gijón, Asturias</span></div>
+            </li>
+            <li>
+              <span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></span>
+              <div><strong>Teléfono</strong><a href="tel:+34659205648">659 205 648</a></div>
+            </li>
+            <li>
+              <span class="ico"><svg class="icon icon-fill" aria-hidden="true"><use href="#i-whatsapp"/></svg></span>
+              <div><strong>WhatsApp</strong><a href="https://wa.me/34659205648?text=Hola%2C%20me%20gustar%C3%ADa%20pedir%20cita%20en%20Psicolog%C3%ADa%20Gij%C3%B3n" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></div>
+            </li>
+            <li>
+              <span class="ico"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></span>
+              <div><strong>Horario</strong><span>Lunes a viernes: 9:00–21:00 h<br>Sábados: 10:00–14:00 h</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="reveal">
+          <form class="form-card" id="cita" action="https://formspree.io/f/TU_ID_DE_FORMULARIO" method="post" data-lead-form novalidate>
+            <h3>Solicita tu cita</h3>
+            <p>Te respondemos lo antes posible. Todo lo que nos cuentes es confidencial.</p>
+
+            <div class="form-grid">
+              <div class="field">
+                <label for="f-nombre">Nombre *</label>
+                <input id="f-nombre" name="nombre" type="text" autocomplete="name" required>
+              </div>
+              <div class="field">
+                <label for="f-telefono">Teléfono *</label>
+                <input id="f-telefono" name="telefono" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9+\s]{9,15}" required>
+              </div>
+              <div class="field full">
+                <label for="f-email">Correo electrónico <span class="opt">(opcional)</span></label>
+                <input id="f-email" name="email" type="email" autocomplete="email">
+              </div>
+              <div class="field full">
+                <label for="f-motivo">¿En qué podemos ayudarte? *</label>
+                <select id="f-motivo" name="motivo" required>
+                  <option value="" disabled>Selecciona una opción</option>
+                  <option selected>Terapia individual (adultos)</option>
+                  <option>Terapia de pareja</option>
+                  <option>Bono mensual</option>
+                  <option>Psicología infantil y adolescente</option>
+                  <option>Hipnosis clínica</option>
+                  <option>Dejar de fumar con hipnosis</option>
+                  <option>Psicología forense</option>
+                  <option>Técnicas de estudio</option>
+                  <option>Psicología de tráfico y seguridad vial</option>
+                  <option>Cursos y talleres</option>
+                  <option>Otro / no estoy seguro</option>
+                </select>
+              </div>
+              <fieldset class="field full choice-group">
+                <legend class="field-label">Modalidad</legend>
+                <label class="choice"><input type="radio" name="modalidad" value="Presencial en Gijón" checked><span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>Presencial en Gijón</span></label>
+                <label class="choice"><input type="radio" name="modalidad" value="Online"><span><svg class="icon" aria-hidden="true"><use href="#i-monitor"/></svg>Online</span></label>
+              </fieldset>
+              <div class="field full">
+                <label for="f-horario">¿Cuándo prefieres que te contactemos?</label>
+                <select id="f-horario" name="horario_contacto">
+                  <option>Indiferente</option>
+                  <option>Por la mañana</option>
+                  <option>Por la tarde</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="f-mensaje">Cuéntanos brevemente <span class="opt">(opcional)</span></label>
+                <textarea id="f-mensaje" name="mensaje" rows="3"></textarea>
+              </div>
+            </div>
+
+            <label class="consent">
+              <input type="checkbox" name="privacidad" value="acepto" required>
+              <span>He leído la <a href="/psicologia-gijon-vista-previa/politica-de-privacidad/">política de privacidad</a> y doy mi consentimiento expreso para que tratéis mis datos, incluidos los de salud que os indique, para gestionar mi cita. *</span>
+            </label>
+            <p class="legal-info"><strong>Información básica sobre protección de datos.</strong> Responsable: Paloma Llavero López de Villalta. Finalidad: gestionar tu solicitud de cita. Legitimación: tu consentimiento. Destinatarios: no se cederán datos a terceros, salvo obligación legal. Derechos: acceso, rectificación, supresión y otros, como se explica en la política de privacidad.</p>
+
+            <input type="hidden" name="origen" value="Página · Test de ansiedad">
+            <input type="hidden" name="_subject" value="Nueva solicitud de cita · psicologiagijon.online">
+            <div class="hp-field" aria-hidden="true"><label>No rellenar <input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
+
+            <div class="form-foot">
+              <button class="btn btn-grad btn-block" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Solicitar cita</button>
+              <p class="micro"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>Tus datos están protegidos y son confidenciales</p>
+            </div>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ PIE ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo-wrap" href="/psicologia-gijon-vista-previa/" aria-label="Psicología Gijón, ir al inicio">
+            <img src="/psicologia-gijon-vista-previa/img/logo-psicologia-gijon.webp" alt="Psicología Gijón · Paloma Llavero" width="285" height="120" loading="lazy">
+          </a>
+          <p>Clínica de psicología en Gijón dirigida por Paloma Llavero. Transformando vidas con empatía y profesionalidad. Contáctanos y empieza tu cambio hoy.</p>
+          <div class="socials">
+            <a href="https://www.facebook.com/Ps.PalomaLlavero/" target="_blank" rel="noopener" aria-label="Facebook de Psicología Gijón"><svg class="icon" aria-hidden="true"><use href="#i-facebook"/></svg></a>
+            <a href="https://www.instagram.com/psicologiagijon/" target="_blank" rel="noopener" aria-label="Instagram de Psicología Gijón"><svg class="icon" aria-hidden="true"><use href="#i-instagram"/></svg></a>
+          </div>
+        </div>
+
+        <div>
+          <h3>Terapias</h3>
+          <ul class="footer-links">
+            <li><a href="/psicologia-gijon-vista-previa/#servicios">Psicología para adultos</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/terapia-de-pareja-gijon/">Terapia de pareja</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/psicologo-infantil-gijon/">Psicología infantil</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/hipnosis-clinica-gijon/">Hipnosis clínica</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/dejar-de-fumar-hipnosis-gijon/">Dejar de fumar con hipnosis</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/psicologo-forense-gijon/">Psicología forense</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/tecnicas-de-estudio-gijon/">Técnicas de estudio</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Blog y recursos</h3>
+          <ul class="footer-links">
+            <li><a href="/psicologia-gijon-vista-previa/test-de-ansiedad/">Test de ansiedad</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/ejercicio-de-respiracion/">Ejercicio de respiración</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/que-es-la-hipnosis/">¿Qué es la hipnosis?</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/beneficios-de-la-hipnosis/">Beneficios de la hipnosis</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/burning-out-o-sindrome-del-quemado/">Burnout o síndrome del quemado</a></li>
+            <li><a href="/psicologia-gijon-vista-previa/blog/">Ver todos los artículos</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Contacto</h3>
+          <ul class="footer-contact">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>C/ Donato Argüelles, 8, 2º D<br>33206 Gijón, Asturias</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><a href="tel:+34659205648">659 205 648</a></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg><a href="mailto:psicologiagijon@gmail.com">psicologiagijon@gmail.com</a></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>L–V 9:00–21:00 h<br>Sáb 10:00–14:00 h</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="kit-digital">
+        <img src="/psicologia-gijon-vista-previa/img/kit-digital-financiacion-ue.webp" alt="Financiado por la Unión Europea – NextGenerationEU. Plan de Recuperación, Transformación y Resiliencia. Kit Digital" width="1800" height="266" loading="lazy">
+      </div>
+
+      <div class="footer-bottom">
+        <p>© <span data-year>2026</span> Psicología Gijón · Paloma Llavero. ¿Necesitas ayuda urgente? Llama al <a href="tel:024">024</a> o al <a href="tel:112">112</a>.</p>
+        <ul>
+          <li><a href="/psicologia-gijon-vista-previa/aviso-legal/">Aviso legal</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/politica-de-privacidad/">Política de privacidad</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/politica-de-cookies-ue/">Política de cookies</a></li>
+          <li><a href="/psicologia-gijon-vista-previa/accesibilidad/">Accesibilidad</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp flotante (escritorio) -->
+  <a class="wa-float" href="https://wa.me/34659205648?text=Hola%2C%20me%20gustar%C3%ADa%20pedir%20cita%20en%20Psicolog%C3%ADa%20Gij%C3%B3n" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+    <svg class="icon icon-fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>
+  </a>
+
+  <!-- Barra de contacto fija (móvil) -->
+  <nav class="mobile-bar" aria-label="Contacto rápido">
+    <a class="mb-call" href="tel:+34659205648"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Llamar</a>
+    <a class="mb-wa" href="https://wa.me/34659205648?text=Hola%2C%20me%20gustar%C3%ADa%20pedir%20cita%20en%20Psicolog%C3%ADa%20Gij%C3%B3n" target="_blank" rel="noopener"><svg class="icon icon-fill" aria-hidden="true"><use href="#i-whatsapp"/></svg>WhatsApp</a>
+    <a class="mb-cita" href="#cita"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Pedir cita</a>
+  </nav>
+
+  <script src="/psicologia-gijon-vista-previa/js/main.js" defer></script>
+  <script src="/psicologia-gijon-vista-previa/js/test-ansiedad.js" defer></script>
+</body>
+</html>
